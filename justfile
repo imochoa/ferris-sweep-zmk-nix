@@ -6,6 +6,7 @@ set shell := ["bash", "-euco", "pipefail"]
 mod draw ".just/draw.just"
 mod flash ".just/flash.just"
 mod in-devc ".just/in-devc.just"
+mod blepad "blepad/justfile"
 
 # Open picker with "jj" alias
 [no-cd]

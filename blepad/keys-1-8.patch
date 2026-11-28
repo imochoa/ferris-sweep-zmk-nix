@@ -1,0 +1,11 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -292,7 +292,7 @@
+ 	if (evt->type != INPUT_EV_KEY) {
+ 		return;
+ 	}
+-	if (evt->code < INPUT_KEY_1 || evt->code > INPUT_KEY_5) {
++	if (evt->code < INPUT_KEY_1 || evt->code > INPUT_KEY_8) {
+ 		return;
+ 	}
+ 

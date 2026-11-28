@@ -14,8 +14,13 @@ recipes; nothing of Ben's is committed here.
 | File | What |
 |---|---|
 | `sweep-right.overlay` | eight right-half keys, on top of the firmware's own overlay |
-| `../justfile` `blepad-build` | copies a local checkout into `.build/`, widens the accepted key codes from 1-5 to 1-8, builds in the devcontainer |
-| `../.just/flash.just` `blepad` | flashes the result |
+| `keys-1-8.patch` | the firmware's `main.c` accepts key codes 1-8 instead of 1-5 |
+| `justfile` | `build` and `flash` recipes; the root justfile loads it as the `blepad` module |
+| `build-in-devc.sh` | the `west build` call, run inside the devcontainer |
+
+Everything for the pad is in this directory. It only borrows the repo's west
+workspace (Zephyr and the nice!nano board definition) and devcontainer, so the
+ZMK recipes are untouched and both firmwares build side by side.
 
 ## Keys
 
@@ -39,10 +44,13 @@ Needs a `4key-macropad` checkout (default `~/Code/glasses/4key-macropad`, or
 set `BLEPAD_SRC`) and the devcontainer set up as in `AGENTS.md`.
 
 ```sh
-just blepad-build              # -> firmware/sweep-right-blepad-debug.uf2
-just blepad-build release      # -> firmware/sweep-right-blepad-release.uf2
-just flash blepad              # double-tap reset on the RIGHT half
+just blepad build              # -> blepad/sweep-right-blepad-debug.uf2
+just blepad build release      # -> blepad/sweep-right-blepad-release.uf2
+just blepad flash              # double-tap reset on the RIGHT half
 ```
+
+The build copies the checkout into the ignored `.build/blepad/` and applies
+the patch there.
 
 Back to the keyboard: flash `cradio_right-nice_nano-zmk.uf2` to the right half
 (`just flash firmware` does both halves). The left half is the ZMK central and

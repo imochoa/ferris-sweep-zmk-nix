@@ -140,4 +140,4 @@ Some combos where added to make it possible to use the keyboard one handed. They
 
 [`blepad/`](blepad/README.md): an alternative firmware that turns the right
 half into an 8-key Bluetooth pad for an Even G2 glasses setup (not a keyboard).
-`just blepad-build`, then `just flash blepad`.
+`just blepad build`, then `just blepad flash`.

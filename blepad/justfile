@@ -1,0 +1,40 @@
+set shell := ["bash", "-euco", "pipefail"]
+
+# The right half as a BLE pad for the glasses: not ZMK, see README.md. A module
+# of the root justfile (`just blepad build`); it borrows the repo's west
+# workspace and devcontainer and leaves the ZMK recipes alone.
+
+here := source_directory()
+ws := clean(here / "..")
+stage := ws / ".build/blepad"
+
+_default:
+    @just --justfile "{{ ws }}/justfile" --list blepad
+
+# Build sweep-right-blepad-<mode>.uf2 from a local 4key-macropad checkout (debug, Ben's daily build, or release)
+build mode="debug" src=env("BLEPAD_SRC", home_directory() / "Code/glasses/4key-macropad"):
+    #!/usr/bin/env bash
+    set -euo pipefail
+    case "{{ mode }}" in debug|release) ;; *) echo "mode must be debug or release" >&2; exit 2 ;; esac
+    if [[ ! -f "{{ src }}/ble-firmware/src/main.c" ]]; then
+      echo "no 4key-macropad checkout at {{ src }} (set BLEPAD_SRC)" >&2
+      exit 1
+    fi
+    # Copy into the ignored build dir: the container only mounts this repo
+    rm -rf "{{ stage }}/src"
+    mkdir -p "{{ stage }}"
+    cp -R "{{ src }}/ble-firmware" "{{ stage }}/src"
+    patch -d "{{ stage }}/src" -p1 --forward --quiet < "{{ here }}/keys-1-8.patch"
+    printf 'blepad source: 4key-macropad@%s + keys-1-8.patch\n' "$(git -C "{{ src }}" rev-parse --short HEAD)"
+    just --justfile "{{ ws }}/justfile" devc-exec blepad _in-devc "{{ mode }}"
+    cp "{{ stage }}/{{ mode }}/zephyr/zephyr.uf2" "{{ here }}/sweep-right-blepad-{{ mode }}.uf2"
+    ls -la "{{ here }}/sweep-right-blepad-{{ mode }}.uf2"
+
+# Runs inside the devcontainer, where the repo is /workspace
+[private]
+_in-devc mode:
+    bash "{{ here }}/build-in-devc.sh" "{{ mode }}" "{{ stage }}" "{{ here }}/sweep-right.overlay" "Sweep Pad"
+
+# Flash the pad build to the RIGHT half (double-tap reset); `just flash firmware` goes back to ZMK
+flash mode="debug":
+    just --justfile "{{ ws }}/justfile" flash _flash_one "../blepad/sweep-right-blepad-{{ mode }}.uf2"
